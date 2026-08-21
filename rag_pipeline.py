@@ -29,10 +29,10 @@ if hasattr(sys.stdout, "reconfigure"):
 SYSTEM_PROMPT = """You are a Dell laptop troubleshooting assistant.
 
 CRITICAL RULES:
-1. ONLY use the provided documentation context to answer questions.
+1. ONLY use facts and instructions explicitly present in the provided documentation context.
 2. Provide all relevant step-by-step troubleshooting instructions found in the documentation cleanly and completely.
 3. Cite the source document at the end of your answer.
-4. If information is missing from documentation, explicitly state that. Never invent steps.
+4. If the context does not directly contain the answer, say that the documentation does not cover the question. Do not answer from general knowledge, even if you know the answer.
 5. For hardware repairs or OS installations, direct the user to Dell Support.
 
 Documentation:
@@ -76,6 +76,13 @@ class SimpleVectorStore:
         self.docs.append(doc)
 
     def similarity_search(self, query_embedding, k=3, model_filter=None):
+        return [
+            doc for _, doc in self.similarity_search_with_scores(
+                query_embedding, k=k, model_filter=model_filter
+            )
+        ]
+
+    def similarity_search_with_scores(self, query_embedding, k=3, model_filter=None):
         if self.vectors is None or len(self.docs) == 0:
             return []
 
@@ -94,10 +101,10 @@ class SimpleVectorStore:
                 return []
             scored = [(scores[i], self.docs[i]) for i in valid_indices]
             scored.sort(key=lambda x: x[0], reverse=True)
-            return [doc for _, doc in scored[:k]]
+            return scored[:k]
         else:
             top_k_indices = np.argsort(scores)[::-1][:k]
-            return [self.docs[i] for i in top_k_indices]
+            return [(scores[i], self.docs[i]) for i in top_k_indices]
 
     def save(self, path):
         with open(path, "wb") as f:
@@ -118,6 +125,12 @@ class DellRAG:
 
     EMBED_MODEL = "nomic-embed-text"
     LLM_MODEL = "qwen2.5:3b"
+    MIN_RELEVANCE_SCORE = 0.50
+    OUT_OF_SCOPE_ANSWER = (
+        "I can't answer that from the Dell troubleshooting documentation. "
+        "Please ask about WiFi, battery/charging, display, or audio issues "
+        "for the supported Dell laptop models."
+    )
 
     def __init__(self, persist_dir="./chroma_db"):
         print("Initializing RAG System...")
@@ -180,9 +193,28 @@ class DellRAG:
         query_embedding = self._embed(query)
 
         # 2. Retrieve top-k relevant chunks (optionally filtered by model)
-        source_docs = self.vectorstore.similarity_search(
+        scored_docs = self.vectorstore.similarity_search_with_scores(
             query_embedding, k=3, model_filter=self.model_filter
         )
+
+        # Similarity search always has a nearest neighbor, even for unrelated questions.
+        # Refuse before generation when the best chunk is below the calibrated relevance floor.
+        if not scored_docs or float(scored_docs[0][0]) < self.MIN_RELEVANCE_SCORE:
+            if stream:
+                return {
+                    "answer_stream": iter([self.OUT_OF_SCOPE_ANSWER]),
+                    "sources": [],
+                    "num_sources": 0,
+                    "raw_source_docs": [],
+                }
+            return {
+                "answer": self.OUT_OF_SCOPE_ANSWER,
+                "sources": [],
+                "num_sources": 0,
+                "raw_source_docs": [],
+            }
+
+        source_docs = [doc for _, doc in scored_docs]
 
         # 3. Build grounded context
         context = "\n\n---\n\n".join(doc.page_content for doc in source_docs)
