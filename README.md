@@ -28,7 +28,7 @@ A user selects their laptop model (XPS 13 9350 or Inspiron 15 3520) in the sideb
 | Best-match score | Caption under answer | Cosine similarity of the top chunk vs `RELEVANCE_THRESHOLD` (0.55) |
 | Page-level citations | Sources box | Manual title, chapter, section, page from metadata + similarity score |
 | Retrieval log expander | Under answer | Query, selected model, top-3 chunk ids, scores, kept/dropped, decision |
-| Clear Cache & Rebuild Index | Sidebar button | **Deletes** `chroma_db` vectors and forces a full re-embed (does not reuse a stale index) |
+| Clear Cache & Rebuild Index | Sidebar button | Deletes `vectors.npy`, `docs.json`, and `index_meta.json` (then re-embeds). Does not wipe `retrieval_log.jsonl`. |
 | Short chat memory | Prompt | Last **2** Q/A turns are passed into the next prompt for follow-ups |
 
 ---
@@ -105,7 +105,7 @@ RAGProject/
 │   │   ├── inspiron15_display_issues.md
 │   │   └── inspiron15_audio_issues.md
 │   └── SOURCES.md         # Official Dell manual titles + support URLs
-├── files/                 # Personal reference notes only — not loaded at runtime
+├── files/                 # Optional old QUICKSTART.md checklist only — not loaded; not the project guide
 ├── load_docs.py          # Loads, chunks, tags model/category/page metadata + corpus fingerprint
 ├── rag_pipeline.py       # Embeddings, NumPy search, safety, prompt, Ollama generation
 ├── app.py                # Streamlit UI (model selector, streaming, scores, citations, log)
@@ -203,7 +203,9 @@ Each query is logged with: query text, selected model, chunk ids, similarity sco
 
 ## Generation Settings (Answer Time)
 
-These live in `OLLAMA_OPTIONS` in `rag_pipeline.py` and are passed only to `ollama.generate()` — they do **not** affect search.
+These are passed into `ollama.generate()` in `rag_pipeline.py` — they do **not** affect search.
+
+**`OLLAMA_OPTIONS` dict:**
 
 | Setting | Value | Why |
 |---|---|---|
@@ -214,9 +216,14 @@ These live in `OLLAMA_OPTIONS` in `rag_pipeline.py` and are passed only to `olla
 | `num_ctx` | 2048 | Context window for prompt + docs + short history |
 | `repeat_penalty` | 1.1 | Mildly discourage looping the same phrase |
 | `num_thread` | CPU count | Use available cores for local inference |
-| `keep_alive` | 30m | Keep the LLM loaded so the next question is not a cold start |
 
-Answers are **streamed** (`stream=True`) so the UI updates while tokens arrive.
+**Separate argument (not inside `OLLAMA_OPTIONS`):**
+
+| Setting | Value | Why |
+|---|---|---|
+| `keep_alive` | `30m` (`OLLAMA_KEEP_ALIVE`) | Keep the LLM loaded so the next question is not a cold start |
+
+Answers are **streamed** (`stream=True` via `stream_tokens()`) so the UI updates while tokens arrive. The system prompt also asks for numbered steps under ~180 words.
 
 ---
 
