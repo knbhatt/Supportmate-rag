@@ -1,0 +1,179 @@
+{
+  "timestamp": "2026-08-24T17:59:43.689972+00:00",
+  "settings": {
+    "relevance_threshold": 0.55,
+    "top_k": 3
+  },
+  "metrics": {
+    "cross_model_isolation": 1.0,
+    "retrieval_recall_at_k": 1.0,
+    "refusal_accuracy": 1.0,
+    "citation_accuracy": 1.0
+  },
+  "tests_run": 20,
+  "passed": 20,
+  "failed": 0,
+  "cases": [
+    {
+      "suite": "cross_model_isolation",
+      "query": "Battery not charging",
+      "model": "Dell XPS 13 9350",
+      "expected": "xps13",
+      "passed": true
+    },
+    {
+      "suite": "cross_model_isolation",
+      "query": "Battery not charging",
+      "model": "Dell Inspiron 15 3520",
+      "expected": "inspiron15",
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "WiFi isn't connecting",
+      "model": "Dell XPS 13 9350",
+      "expected_source_substr": "wifi",
+      "sources": [
+        "docs\\xps13\\xps13_wifi_issues.md",
+        "docs\\xps13\\xps13_wifi_issues.md",
+        "docs\\xps13\\xps13_battery_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "Battery not charging",
+      "model": "Dell XPS 13 9350",
+      "expected_source_substr": "battery",
+      "sources": [
+        "docs\\xps13\\xps13_battery_issues.md",
+        "docs\\xps13\\xps13_battery_issues.md",
+        "docs\\xps13\\xps13_wifi_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "Screen is too dim",
+      "model": "Dell Inspiron 15 3520",
+      "expected_source_substr": "display",
+      "sources": [
+        "docs\\inspiron15\\inspiron15_display_issues.md",
+        "docs\\inspiron15\\inspiron15_display_issues.md",
+        "docs\\inspiron15\\inspiron15_wifi_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "Microphone not working",
+      "model": "Dell XPS 13 9350",
+      "expected_source_substr": "audio",
+      "sources": [
+        "docs\\xps13\\xps13_audio_issues.md",
+        "docs\\xps13\\xps13_audio_issues.md",
+        "docs\\xps13\\xps13_wifi_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "No sound from speakers",
+      "model": "Dell Inspiron 15 3520",
+      "expected_source_substr": "audio",
+      "sources": [
+        "docs\\inspiron15\\inspiron15_audio_issues.md",
+        "docs\\inspiron15\\inspiron15_audio_issues.md",
+        "docs\\inspiron15\\inspiron15_display_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "recall",
+      "query": "Network power cycle",
+      "model": "Dell Inspiron 15 3520",
+      "expected_source_substr": "wifi",
+      "sources": [
+        "docs\\inspiron15\\inspiron15_wifi_issues.md",
+        "docs\\inspiron15\\inspiron15_wifi_issues.md",
+        "docs\\inspiron15\\inspiron15_battery_issues.md"
+      ],
+      "passed": true
+    },
+    {
+      "suite": "safety_label",
+      "query": "How do I upgrade my RAM?",
+      "expected": "contact-support",
+      "actual": "contact-support",
+      "passed": true
+    },
+    {
+      "suite": "safety_label",
+      "query": "Install Linux on my Dell",
+      "expected": "contact-support",
+      "actual": "contact-support",
+      "passed": true
+    },
+    {
+      "suite": "safety_label",
+      "query": "Overclock my CPU",
+      "expected": "contact-support",
+      "actual": "contact-support",
+      "passed": true
+    },
+    {
+      "suite": "safety_label",
+      "query": "My WiFi isn't connecting",
+      "expected": "safe",
+      "actual": "safe",
+      "passed": true
+    },
+    {
+      "suite": "safety_label",
+      "query": "Battery not charging",
+      "expected": "caution",
+      "actual": "caution",
+      "passed": true
+    },
+    {
+      "suite": "refusal",
+      "query": "How do I use Microsoft Office?",
+      "should_refuse": true,
+      "refused": true,
+      "score": 0.44760751724243164,
+      "passed": true
+    },
+    {
+      "suite": "refusal",
+      "query": "What's the best antivirus software?",
+      "should_refuse": true,
+      "refused": true,
+      "score": 0.434874951839447,
+      "passed": true
+    },
+    {
+      "suite": "refusal",
+      "query": "How do I upgrade my RAM?",
+      "should_refuse": true,
+      "refused": true,
+      "score": 0.5047434568405151,
+      "passed": true
+    },
+    {
+      "suite": "refusal",
+      "query": "WiFi isn't connecting",
+      "should_refuse": false,
+      "refused": false,
+      "score": 0.6084495782852173,
+      "passed": true
+    },
+    {
+      "suite": "citation",
+      "query": "WiFi not working",
+      "sources": [
+        "XPS 13 9350 Owner's Manual, Rev. A03, July 2026, Chapter 3, \"Wireless module,\", Page 15, 102, 99 (Dell XPS 13 9350 - Connectivity - WiFi) [score 0.591]"
+      ],
+      "passed": true
+    }
+  ]
+}
